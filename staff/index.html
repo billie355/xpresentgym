@@ -1,0 +1,73 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Staff — Xpresent Gym</title>
+  <link rel="stylesheet" href="../assets/css/styles.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside id="sidenav" class="sidenav">
+      <div class="top">
+        <span class="title"></span>
+        <button class="toggle" id="btn_toggle">☰</button>
+      </div>
+      <nav>
+        <a data-page="attendance" class="active"><span>🕒</span><span class="text">Attendance</span></a>
+        <a data-page="members"><span>👥</span><span class="text">Members</span></a>
+        <a data-page="corrections"><span>✍️</span><span class="text">Corrections</span></a>
+        <a data-page="profile"><span>👤</span><span class="text">Profile</span></a>
+        <a onclick="XP.logout()" class="logout"><span>🚪</span><span class="text">Logout</span></a>
+      </nav>
+    </aside>
+    <main class="main">
+      <header>
+        <div class="brand">Xpresent Gym — Staff</div>
+        <div class="small">FS80H: Connected</div>
+      </header>
+      <div class="container">
+        <section id="page_attendance" class="panel page">
+          <h2>Attendance</h2>
+          <div style="display:flex; gap:8px">
+            <button class="success" onclick="simulateCheckIn()">Simulate Check-In</button>
+            <button class="warning" onclick="simulateCheckOut()">Simulate Check-Out</button>
+          </div>
+          <div class="table-wrap"><table class="table" id="staff_attendance_table"></table></div>
+        </section>
+        <section id="page_members" class="panel page" style="display:none">
+          <h2>Members</h2>
+          <div class="table-wrap"><table class="table" id="staff_members_table"></table></div>
+        </section>
+        <section id="page_corrections" class="panel page" style="display:none">
+          <h2>Corrections Queue</h2>
+          <div class="table-wrap"><table class="table" id="corrections_table"></table></div>
+        </section>
+        <section id="page_profile" class="panel page" style="display:none">
+          <h2>Staff Profile</h2>
+          <div class="grid">
+            <div class="panel">
+              <h3>Personal Info</h3>
+              <div class="grid">
+                <div><label>Full Name</label><input id="staff_name" placeholder="e.g., Staff User"></div>
+                <div><label>Email</label><input id="staff_email" value="staff@example.com"></div>
+                <div><label>Phone</label><input id="staff_phone" value="+63"></div>
+                <div><label>Staff ID</label><input id="staff_id" value="ST-001"></div>
+              </div>
+              <div class="footer-actions"><button onclick="saveStaffProfile()">Save Profile</button></div>
+            </div>
+            <div class="panel">
+              <h3>Security</h3>
+              <div class="grid"><div><label>New password</label><input id="staff_newpass" type="password"></div></div>
+              <div class="footer-actions"><button onclick="changeStaffPassword()">Change Password</button></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script src="../assets/js/core.js"></script>
+  <script src="./staff.js"></script>
+</body>
+</html>

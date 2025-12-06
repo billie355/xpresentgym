@@ -1,0 +1,107 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>User — Xpresent Gym</title>
+  <link rel="stylesheet" href="../assets/css/styles.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside id="sidenav" class="sidenav">
+      <div class="top">
+        <span class="title"></span>
+        <button class="toggle" id="btn_toggle">☰</button>
+      </div>
+      <nav>
+        <a data-page="dashboard" class="active"><span>🏠</span><span class="text">Dashboard</span></a>
+        <a data-page="attendance"><span>🕒</span><span class="text">Attendance</span></a>
+        <a data-page="wallet"><span>💳</span><span class="text">Wallet</span></a>
+        <a data-page="notifications"><span>🔔</span><span class="text">Notifications</span><span id="notif_badge" class="badge">0</span></a>
+        <a data-page="profile"><span>👤</span><span class="text">Profile</span></a>
+        <a data-page="requests"><span>✍️</span><span class="text">Requests</span></a>
+        <a onclick="XP.logout()" class="logout"><span>🚪</span><span class="text">Logout</span></a>
+      </nav>
+    </aside>
+    <main class="main">
+      <header>
+        <div class="brand">Xpresent Gym — Member</div>
+        <div class="small" id="membership_label">Membership: Active</div>
+      </header>
+      <div class="container">
+        <section id="page_dashboard" class="panel page">
+          <h2>Welcome</h2>
+          <div id="member_info" class="grid"></div>
+        </section>
+
+        <section id="page_attendance" class="panel page" style="display:none">
+          <h2>Attendance</h2>
+          <div class="table-wrap"><table class="table" id="user_attendance_table"></table></div>
+        </section>
+
+        <section id="page_wallet" class="panel page" style="display:none">
+          <h2>Wallet</h2>
+          <div class="grid">
+            <div class="panel">
+              <h3>Balance</h3>
+              <div id="wallet_balance" class="small">₱0</div>
+              <div class="grid"><div><label>Top-up Amount</label><input id="user_topup" type="number" min="0"/></div></div>
+              <div class="footer-actions"><button class="success" onclick="userTopup()">Top-up</button></div>
+            </div>
+            <div class="panel">
+              <h3>Renew Membership</h3>
+              <div class="grid"><div><label>Plan</label><select id="user_renew_plan"><option value="basic">Basic</option><option value="plus">Plus</option><option value="pro">Pro</option></select></div></div>
+              <div class="footer-actions"><button class="warning" onclick="userRenew()">Renew using Wallet</button></div>
+              <div id="user_renew_result" class="small"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="page_notifications" class="panel page" style="display:none">
+          <h2>Notifications</h2>
+          <div id="notif_list"></div>
+          <div class="footer-actions"><button onclick="markAllRead()">Mark all read</button></div>
+        </section>
+
+        <section id="page_profile" class="panel page" style="display:none">
+          <h2>Profile</h2>
+          <div class="grid">
+            <div class="panel">
+              <h3>Personal Info</h3>
+              <div class="grid">
+                <div><label>First Name</label><input id="usr_first"></div>
+                <div><label>Last Name</label><input id="usr_last"></div>
+                <div><label>Email</label><input id="usr_email"></div>
+                <div><label>Phone</label><input id="usr_phone"></div>
+                <div><label>Member ID</label><input id="usr_code"></div>
+                <div><label>Address</label><input id="usr_addr"></div>
+                <div><label>Emergency Contact</label><input id="usr_emer"></div>
+              </div>
+              <div class="footer-actions"><button onclick="saveUserProfile()">Save Profile</button></div>
+            </div>
+            <div class="panel">
+              <h3>Security</h3>
+              <div class="grid"><div><label>New password</label><input id="usr_newpass" type="password"></div></div>
+              <div class="footer-actions"><button onclick="changeUserPassword()">Change Password</button></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="page_requests" class="panel page" style="display:none">
+          <h2>Forgot Time-Out</h2>
+          <div class="grid">
+            <div><label>Open sessions</label><select id="open_sessions"></select></div>
+            <div><label>Proposed Time-Out</label><input id="proposed_out" placeholder="YYYY-MM-DDTHH:mm:ssZ"/></div>
+            <div><label>Reason</label><input id="req_reason"/></div>
+          </div>
+          <div class="footer-actions"><button class="success" onclick="submitForgotTimeout()">Submit</button></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="../assets/js/core.js"></script>
+  <script src="./user.js"></script>
+</body>
+</html>

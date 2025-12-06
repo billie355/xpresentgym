@@ -1,0 +1,186 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin — Xpresent Gym</title>
+  <link rel="stylesheet" href="../assets/css/styles.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside id="sidenav" class="sidenav">
+      <div class="top">
+        <span class="title"></span>
+        <button class="toggle" id="btn_toggle">☰</button>
+      </div>
+      <nav>
+        <a data-page="home" class="active"><span>🏠</span><span class="text">Dashboard</span></a>
+        <a data-page="attendance"><span>🕒</span><span class="text">Attendance</span></a>
+        <a data-page="members"><span>👥</span><span class="text">Members</span></a>
+        <a data-page="wallet"><span>💳</span><span class="text">Wallet</span></a>
+        <a data-page="notifications"><span>🔔</span><span class="text">Notifications</span><span id="notif_badge" class="badge">0</span></a>
+        <a data-page="reports"><span>📊</span><span class="text">Reports</span></a>
+        <a data-page="settings"><span>⚙️</span><span class="text">Settings</span></a>
+        <a data-page="profile"><span>👤</span><span class="text">Profile</span></a>
+        <a onclick="XP.logout()" class="logout"><span>🚪</span><span class="text">Logout</span></a>
+      </nav>
+    </aside>
+    <main class="main">
+      <header>
+        <div class="brand">Xpresent Gym — Admin</div>
+        <div class="small">FS80H: Connected</div>
+      </header>
+      <div class="container">
+        <section id="page_home" class="panel page">
+          <h2>Dashboard</h2>
+          <div class="grid">
+            <div class="panel"><h3>Active Members</h3><div id="stat_active">0</div></div>
+            <div class="panel"><h3>Archived Members</h3><div id="stat_archived">0</div></div>
+            <div class="panel"><h3>Attendance Logs</h3><div id="stat_att">0</div></div>
+          </div>
+          <hr class="sep"/>
+          <h3>Recent Activity</h3>
+          <pre id="activity_log" class="panel" style="max-height:280px; overflow:auto; white-space:pre-wrap"></pre>
+        </section>
+
+        <section id="page_attendance" class="panel page" style="display:none">
+          <h2>Attendance</h2>
+          <div style="display:flex; gap:8px">
+            <button class="success" onclick="simulateCheckInAdmin()">Simulate Check-In</button>
+            <button class="warning" onclick="simulateCheckOutAdmin()">Simulate Check-Out</button>
+          </div>
+          <div class="table-wrap"><table class="table" id="attendance_table"></table></div>
+        </section>
+
+        <section id="page_members" class="panel page" style="display:none">
+          <div style="display:flex; justify-content:space-between; align-items:center">
+            <h2>Members</h2>
+            <div style="display:flex; gap:8px">
+              <label style="display:flex; align-items:center; gap:6px"><input type="checkbox" id="show_archived"/> <span class="small">Show Archived</span></label>
+              <button class="success" onclick="openMemberModal()">Add Member</button>
+            </div>
+          </div>
+          <div class="table-wrap"><table class="table" id="members_table"></table></div>
+        </section>
+
+        <section id="page_wallet" class="panel page" style="display:none">
+          <h2>Wallet</h2>
+          <div class="grid">
+            <div class="panel">
+              <h3>Top-up Member Wallet</h3>
+              <div class="grid">
+                <div><label>Member</label><select id="wallet_member"></select></div>
+                <div><label>Amount</label><input id="wallet_amount" type="number" min="0"/></div>
+              </div>
+              <div class="footer-actions"><button class="success" onclick="topupWallet()">Top-up</button></div>
+              <div id="wallet_info" class="small"></div>
+            </div>
+            <div class="panel">
+              <h3>Renew Membership (simulate)</h3>
+              <div class="grid">
+                <div><label>Member</label><select id="renew_member"></select></div>
+                <div><label>Plan</label><select id="renew_plan"><option value="basic">Basic</option><option value="plus">Plus</option><option value="pro">Pro</option></select></div>
+              </div>
+              <div class="footer-actions"><button class="warning" onclick="renewWithWallet()">Renew using Wallet</button></div>
+              <div id="renew_result" class="small"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="page_notifications" class="panel page" style="display:none">
+          <h2>Notifications</h2>
+          <div id="notif_list"></div>
+          <div class="footer-actions"><button onclick="markAllRead()">Mark all read</button></div>
+        </section>
+
+        <section id="page_reports" class="panel page" style="display:none">
+          <h2>Reports</h2>
+          <div id="reports_container" class="grid"></div>
+        </section>
+
+        <section id="page_settings" class="panel page" style="display:none">
+          <h2>Settings</h2>
+          <div class="grid">
+            <div class="panel">
+              <h3>Fingerprint</h3>
+              <label>Quality threshold</label><input id="fp_quality" type="number" min="1" max="100"/>
+              <label>Max retry sets</label><input id="fp_retry" type="number" min="0" max="5"/>
+              <div class="footer-actions"><button onclick="saveFingerprintSettings()">Save</button></div>
+            </div>
+            <div class="panel">
+              <h3>Membership</h3>
+              <label>Notify days before end</label><input id="notify_days" type="number" min="1" max="30"/>
+              <label>Price</label><input id="mem_price" type="number" min="0"/>
+              <div class="footer-actions"><button onclick="saveMembershipSettings()">Save</button></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="page_profile" class="panel page" style="display:none">
+          <h2>Admin Profile</h2>
+          <div class="grid">
+            <div class="panel">
+              <h3>Personal Info</h3>
+              <div class="grid">
+                <div><label>Full Name</label><input id="prof_name" placeholder="e.g., Admin User"></div>
+                <div><label>Email</label><input id="prof_email" value="admin@example.com"></div>
+                <div><label>Phone</label><input id="prof_phone" value="+63"></div>
+                <div><label>Staff ID</label><input id="prof_id" value="AD-001"></div>
+              </div>
+              <div class="footer-actions"><button onclick="saveAdminProfile()">Save Profile</button></div>
+            </div>
+            <div class="panel">
+              <h3>Security</h3>
+              <div class="grid"><div><label>New password</label><input id="prof_newpass" type="password"></div></div>
+              <div class="footer-actions"><button onclick="changeAdminPassword()">Change Password</button></div>
+            </div>
+            <div class="panel">
+              <h3>Account Management</h3>
+              <div class="footer-actions"><button onclick="openStaffModal()">Create Account</button></div>
+              <div id="staff_list" class="table-wrap"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Member Modal (Add/Edit + Fingerprint) -->
+  <div id="modal_member" class="modal"><div class="dialog">
+    <h3 id="member_modal_title">Add Member</h3>
+    <div class="grid">
+      <div><label>First Name</label><input id="mem_first"></div>
+      <div><label>Last Name</label><input id="mem_last"></div>
+      <div><label>Phone</label><input id="mem_phone"></div>
+      <div><label>Email</label><input id="mem_email"></div>
+      <div><label>Member Code</label><input id="mem_code" placeholder="e.g., XM-0002"></div>
+      <div><label>Address</label><input id="mem_addr"></div>
+      <div><label>Emergency Contact</label><input id="mem_emer"></div>
+    </div>
+    <hr class="sep"/>
+    <div class="grid">
+      <div><label>Finger</label><select id="finger_select"><option value="right_index">Right Index</option><option value="left_index">Left Index</option><option value="right_thumb">Right Thumb</option><option value="left_thumb">Left Thumb</option></select></div>
+      <div class="small">We’ll capture 5 angles: mid, left, right, up, down.</div>
+    </div>
+    <div id="enroll_steps" class="grid"></div>
+    <div class="footer-actions"><button class="ghost" onclick="closeMemberModal()">Cancel</button><button class="success" onclick="saveMemberAndEnroll()">Save & Enroll</button></div>
+  </div></div>
+
+  <!-- Staff Modal (No photo) -->
+  <div id="modal_staff" class="modal"><div class="dialog">
+    <h3>Add Staff Profile</h3>
+    <div class="grid">
+      <div><label>Full Name</label><input id="staff_name"></div>
+      <div><label>Email</label><input id="staff_email"></div>
+      <div><label>Phone</label><input id="staff_phone"></div>
+      <div><label>Username</label><input id="staff_user"></div>
+      <div><label>Role</label><select id="staff_role"><option>Staff</option><option>Admin</option><option>Member</option></select></div>
+    </div>
+    <div class="footer-actions"><button class="ghost" onclick="closeStaffModal()">Cancel</button><button class="success" onclick="saveStaff()">Save</button></div>
+  </div></div>
+
+  <script src="../assets/js/core.js"></script>
+  <script src="./admin.js"></script>
+</body>
+</html>
